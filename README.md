@@ -1,4 +1,4 @@
-# <img src="assets/icon.svg" width="85" height="85" align="absmiddle" alt="Oplus Brightness Unlock icon" /> Oplus Brightness Unlock
+# <img src="assets/icon.svg" width="85" height="85" align="absmiddle" alt="Oplus Brightness Unlock icon" /> oplus-brightness (ksu)
 
 [![Build](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/build.yml/badge.svg)](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/build.yml)
 [![CI](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/ci.yml/badge.svg)](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/ci.yml)
