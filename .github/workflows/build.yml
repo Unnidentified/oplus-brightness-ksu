@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a GitHub Release
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: python3 tests/test_install.py
+      - name: Build zip
+        id: build
+        run: |
+          sh build.sh
+          zip_path=$(ls dist/oplus-brightness-unlock-v*.zip)
+          version=$(sed -n 's/^version=//p' module/module.prop)
+          echo "zip_path=$zip_path" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          unzip -l "$zip_path"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oplus-brightness-unlock-v${{ steps.build.outputs.version }}
+          path: ${{ steps.build.outputs.zip_path }}
+      - name: Publish release
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.build.outputs.version }}" \
+            "${{ steps.build.outputs.zip_path }}" \
+            --title "v${{ steps.build.outputs.version }}" \
+            --generate-notes

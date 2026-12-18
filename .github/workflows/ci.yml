@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          sh -n module/customize.sh
+          sh -n module/post-fs-data.sh
+          sh -n module/action.sh
+          sh -n build.sh
+      - name: Style check
+        run: python3 scripts/check-style.py
+      - name: Installer tests
+        run: python3 tests/test_install.py
+      - name: Build zip
+        run: |
+          sh build.sh
+          unzip -l dist/oplus-brightness-unlock-v*.zip
