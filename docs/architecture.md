@@ -44,6 +44,7 @@ Matches these filenames:
 - `display_brightness_app_list.xml`
 - `display_brightness_config*.xml`
 - `multimedia_display_brightness_config.xml`
+- `dynamic_brightness_range_config.xml`
 - `display_apollo_list*.xml`
 
 If no files match, the installer prints a warning, removes its temp overlay, and aborts without installing.
@@ -66,6 +67,7 @@ If no panel table file provides a positive `top_nit`, it falls back to the last 
 | `display_brightness_app_list.xml` | `<appLevels>` | Auto curve tail raised above 20000 lux |
 | `display_brightness_app_list.xml` | `<limitnit>` | Raised to `top_nit`, if present |
 | `multimedia_display_brightness_config.xml` | `<lux_table>` (`<lux>lux,nit</lux>`) | Auto curve tail raised above 20000 lux |
+| `dynamic_brightness_range_config.xml` | `<lux-max>` | Raised to `top_nit` so `OplusFeatureDynamicBrightnessRange` does not cap auto-mode max brightness below the panel table; `<lux>` and `<lux-min>` are untouched |
 | `display_apollo_list*.xml` | `<Levels range="...">` | Raised to the last `<Level>` index, or clamped down to it if stock exceeded the table |
 | `display_apollo_list*.xml` | `<Levels region_max="...">` | Raised to the last `<Level>` field 2, or clamped down to it if stock exceeded the table |
 
