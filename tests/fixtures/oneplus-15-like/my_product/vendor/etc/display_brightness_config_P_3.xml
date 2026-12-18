@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <manual_brightness_limit>600</manual_brightness_limit>
+    <window_max_brightness_limit_nit>600</window_max_brightness_limit_nit>
+    <brightness_table max="4095" min="2">
+        <level>2,4,2.5,1.0</level>
+        <level>1162,1020,650,1.0</level>
+        <level>2332,2040,1050,1.0</level>
+        <level>3500,3060,1400,1.0</level>
+        <level>4674,4094,1800,1.0</level>
+    </brightness_table>
+</root>

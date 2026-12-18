@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <Levels apollo="primary" range="1162" region_min="2" region_max="931">
+        <Level>2,4,1.0</Level>
+        <Level>1162,1020,1.0</Level>
+        <Level>4674,4094,1.0</Level>
+    </Levels>
+</root>

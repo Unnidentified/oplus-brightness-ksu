@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <version>20250613</version>
+    <lux_table name="expressiveness">
+        <lux>0,2.5</lux>
+        <lux>1000,170</lux>
+        <lux>10000,760</lux>
+        <lux>15000,880</lux>
+        <lux>30000,1025</lux>
+        <lux>65000,1132</lux>
+        <lux>90000,1214</lux>
+        <lux>115000,1321</lux>
+        <lux>180000,1600</lux>
+        <lux>273000,2000</lux>
+    </lux_table>
+</root>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <version>20250923</version>
+    <backlightStat>
+        <luxs>0,100,1000,10000,20000,30000,40000,65000,90000,115000,140000,160000</luxs>
+        <appLevels>2.5,82,152,545,650,720,800,900,1000,1100,1200,1600</appLevels>
+        <maxLux>40000</maxLux>
+    </backlightStat>
+    <global_brightness_limit nit="1200">
+        <app>com.coloros.gallery3d</app>
+    </global_brightness_limit>
+    <window_brightness>
+        <limitnit>600</limitnit>
+        <app>com.unionpay</app>
+    </window_brightness>
+</root>

@@ -1,0 +1,26 @@
+name: Bug report
+description: Something does not work as expected
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device and ROM
+      description: Model, ROM version, and root method (KernelSU, APatch or Magisk, with version)
+    validations:
+      required: true
+  - type: textarea
+    id: install-log
+    attributes:
+      label: Install log
+      description: The full installer output, plus the module action button output after reboot
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you expected, what actually happened, and how you tested brightness (manual slider, auto in sunlight, flashlight on the sensor)
+    validations:
+      required: true

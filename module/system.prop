@@ -1,0 +1,7 @@
+# The only two properties kept from Hydrostellaire's brightness setup.
+# Its other display props (blur, animation, minimum-brightness remap)
+# are not part of the max-brightness unlock and are dropped.
+ro.vendor.display.brightness.boost.mode_switch=true
+# Original value was 2147483647 (INT_MAX). 10000 nits is above every
+# current panel and cannot overflow arithmetic in the display stack.
+ro.oplus.display.sell_mode.max_normal_nit=10000

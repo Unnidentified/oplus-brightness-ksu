@@ -1,0 +1,5 @@
+# Build artifacts: these ship via GitHub Releases, not git
+dist/
+*.zip
+.DS_Store
+__pycache__/
