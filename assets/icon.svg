@@ -1,37 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1E1F24"/>
-      <stop offset="100%" stop-color="#0E0F12"/>
-    </linearGradient>
-    <linearGradient id="a-rim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
-      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.4"/>
-    </linearGradient>
     <radialGradient id="a-glow" cx="50%" cy="50%" r="48%">
-      <stop offset="0%" stop-color="#FFB800" stop-opacity="0.42"/>
-      <stop offset="45%" stop-color="#FF7A00" stop-opacity="0.16"/>
+      <stop offset="0%" stop-color="#FFB800" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#FF7A00" stop-opacity="0.12"/>
       <stop offset="100%" stop-color="#FF5500" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="a-core" cx="38%" cy="32%" r="72%">
-      <stop offset="0%" stop-color="#FFFCE6"/>
-      <stop offset="38%" stop-color="#FFE066"/>
-      <stop offset="78%" stop-color="#FFA012"/>
-      <stop offset="100%" stop-color="#F26A0A"/>
+      <stop offset="0%" stop-color="#FFF8CF"/>
+      <stop offset="36%" stop-color="#FFDA47"/>
+      <stop offset="76%" stop-color="#FF9608"/>
+      <stop offset="100%" stop-color="#E65C00"/>
     </radialGradient>
     <linearGradient id="a-ray" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFE88A"/>
-      <stop offset="100%" stop-color="#FF8C14"/>
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="100%" stop-color="#F26F08"/>
     </linearGradient>
   </defs>
 
-  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#a-bg)"/>
-  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#a-glow)"/>
-  <rect x="10" y="10" width="492" height="492" rx="110" fill="none" stroke="url(#a-rim)" stroke-width="4"/>
+  <!-- Soft ambient glow that fades to full transparency before edges -->
+  <circle cx="256" cy="256" r="246" fill="url(#a-glow)"/>
 
   <!-- 12 alternating precision rays -->
-  <g transform="translate(256 256)">
+  <g transform="translate(256 256) scale(1.14)">
     <!-- Primary long rays (every 60 deg, starting at 0) -->
     <rect x="-15" y="-194" width="30" height="62" rx="15" fill="url(#a-ray)" transform="rotate(0)"/>
     <rect x="-15" y="-194" width="30" height="62" rx="15" fill="url(#a-ray)" transform="rotate(60)"/>
@@ -41,15 +31,15 @@
     <rect x="-15" y="-194" width="30" height="62" rx="15" fill="url(#a-ray)" transform="rotate(300)"/>
 
     <!-- Secondary shorter rays (offset 30 deg) -->
-    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.88" transform="rotate(30)"/>
-    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.88" transform="rotate(90)"/>
-    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.88" transform="rotate(150)"/>
-    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.88" transform="rotate(210)"/>
-    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.88" transform="rotate(270)"/>
-    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.88" transform="rotate(330)"/>
+    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.9" transform="rotate(30)"/>
+    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.9" transform="rotate(90)"/>
+    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.9" transform="rotate(150)"/>
+    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.9" transform="rotate(210)"/>
+    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.9" transform="rotate(270)"/>
+    <rect x="-11" y="-176" width="22" height="42" rx="11" fill="url(#a-ray)" opacity="0.9" transform="rotate(330)"/>
 
     <!-- Crisp solar core -->
     <circle cx="0" cy="0" r="102" fill="url(#a-core)"/>
-    <circle cx="0" cy="0" r="100" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
+    <circle cx="0" cy="0" r="101" fill="none" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2.5"/>
   </g>
 </svg>
