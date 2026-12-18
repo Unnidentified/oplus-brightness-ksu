@@ -14,7 +14,9 @@ KernelSU, APatch and Magisk module that unlocks manual and auto max brightness o
 
 ## How it works
 
-`module/customize.sh` finds the device's own display config, patches numeric caps in copies, validates them, and writes an `overlay.list` manifest. `module/post-fs-data.sh` bind-mounts the copies at boot, logs to `brightness.log`, and always exits 0. `module/action.sh` prints patched files, the boot log, and live mounts. Full detail is in the README and in the header comment of `customize.sh`.
+`module/customize.sh` finds the device's own display config, patches numeric caps in copies, validates them, and writes an `overlay.list` manifest. `module/post-fs-data.sh` bind-mounts the copies at boot, logs to `brightness.log`, and always exits 0. `module/action.sh` prints patched files, the boot log, and live mounts. Full detail is in [architecture.md](architecture.md) and in the header comment of `customize.sh`.
+
+Other docs: [install.md](install.md), [limitations.md](limitations.md), [troubleshooting.md](troubleshooting.md), [releasing.md](releasing.md).
 
 ## Rules
 
