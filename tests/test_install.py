@@ -97,7 +97,7 @@ try:
 
     overlay = os.path.join(modpath, "overlay", etc_rel)
     patched = sorted(os.listdir(overlay)) if os.path.isdir(overlay) else []
-    expect(len(patched) == 4, f"expected 4 patched files, got {patched}")
+    expect(len(patched) == 5, f"expected 5 patched files, got {patched}")
 
     for name in patched:
         orig_path = os.path.join(FIXTURE, etc_rel, name)
@@ -124,6 +124,18 @@ try:
     check_curve("lux_table", os.path.join(FIXTURE, etc_rel,
                 "multimedia_display_brightness_config.xml"),
                 os.path.join(overlay, "multimedia_display_brightness_config.xml"))
+
+    dyn_orig = ET.parse(os.path.join(FIXTURE, etc_rel,
+                        "dynamic_brightness_range_config.xml")).getroot()
+    dyn_new = ET.parse(os.path.join(overlay,
+                       "dynamic_brightness_range_config.xml")).getroot()
+    expect(dyn_orig.find("lux_config/lux").text == dyn_new.find("lux_config/lux").text,
+           "dynamic_brightness_range lux changed")
+    expect(dyn_orig.find("lux_config/lux-min").text == dyn_new.find("lux_config/lux-min").text,
+           "dynamic_brightness_range lux-min changed")
+    dyn_max = [float(x) for x in dyn_new.find("lux_config/lux-max").text.split(",")]
+    expect(all(v >= 1800 for v in dyn_max),
+           f"dynamic_brightness_range lux-max not raised to 1800: {dyn_max}")
 
     apollo = open(os.path.join(overlay, "display_apollo_list_P_3.xml")).read()
     expect('range="4674"' in apollo, "apollo range not raised")

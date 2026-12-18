@@ -21,6 +21,9 @@
 #     <window_brightness><limitnit>         -> panel top nit
 #   multimedia_display_brightness_config.xml
 #     <lux_table> auto-brightness curve     -> same tail raise
+#   dynamic_brightness_range_config.xml
+#     <lux-max> auto-mode slider ceiling    -> raised to panel top nit
+#       (<lux> and <lux-min> untouched)
 #   display_apollo_list*.xml
 #     <Levels range="..." region_max="..."> -> clamped to the table itself
 #
@@ -262,6 +265,45 @@ raise_lux_table() {
     return 0
 }
 
+# raise_lux_max <file>
+# Raises every <lux-max> entry below panel top_nit up to top_nit in
+# dynamic_brightness_range_config.xml, leaving <lux> and <lux-min>
+# untouched so minimum brightness never changes. Never lowers a value.
+raise_lux_max() {
+    [ "$top_nit" -gt 0 ] || return 1
+    awk -v top="$top_nit" '
+        function trim(s) { gsub(/[ \t]/, "", s); return s }
+        /<lux-max>/ {
+            line = $0
+            prefix = line; sub(/<lux-max>.*/, "<lux-max>", prefix)
+            suffix = line; sub(/.*<\/lux-max>/, "</lux-max>", suffix)
+            body = line
+            sub(/.*<lux-max>/, "", body)
+            sub(/<\/lux-max>.*/, "", body)
+            n = split(body, vals, ",")
+            if (n > 0) {
+                out = ""
+                for (i = 1; i <= n; i++) {
+                    tok = trim(vals[i])
+                    old = tok + 0
+                    if (tok ~ /^[0-9]+(\.[0-9]+)?$/ && old < top) {
+                        tok = sprintf("%d", top)
+                        changed = 1
+                    }
+                    out = out (i > 1 ? "," : "") tok
+                }
+                print prefix out suffix
+                next
+            }
+        }
+        { print }
+        END { exit(changed ? 0 : 1) }
+    ' "$1" > "$1.range" || { rm -f "$1.range"; return 1; }
+    mv "$1.range" "$1" || return 1
+    print_msg "    dynamic_brightness_range lux-max: raised to $top_nit nits"
+    return 0
+}
+
 # copy_metadata <original> <copy>
 # Match permissions, owner and SELinux context of the original file,
 # so the display service can read the bind-mounted copy exactly like
@@ -361,6 +403,11 @@ patch_file() {
             ;;
         multimedia_display_brightness_config.xml)
             if raise_lux_table "$_tmp"; then
+                _changed=1
+            fi
+            ;;
+        dynamic_brightness_range_config.xml)
+            if raise_lux_max "$_tmp"; then
                 _changed=1
             fi
             ;;
@@ -480,6 +527,7 @@ for _dir in my_product/vendor/etc my_product/etc odm/etc vendor/etc \
     for _file in "$SYSROOT/$_dir"/display_brightness_app_list.xml \
                  "$SYSROOT/$_dir"/display_brightness_config*.xml \
                  "$SYSROOT/$_dir"/multimedia_display_brightness_config.xml \
+                 "$SYSROOT/$_dir"/dynamic_brightness_range_config.xml \
                  "$SYSROOT/$_dir"/display_apollo_list*.xml; do
         [ -f "$_file" ] || continue
         _real=$(realpath "$_file" 2>/dev/null)
