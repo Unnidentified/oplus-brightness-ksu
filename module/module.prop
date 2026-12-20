@@ -4,3 +4,4 @@ version=1.9
 versionCode=10
 author=Bannatar, AB & Ray
 description=Manual and auto max brightness unlock only, for OnePlus/Realme/Oppo. Patches your own display config at install time. No other tweaks.
+updateJson=https://raw.githubusercontent.com/Unnidentified/oplus-brightness-ksu/main/update.json

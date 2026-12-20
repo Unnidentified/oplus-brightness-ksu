@@ -2,7 +2,7 @@
 
 ## Versioning
 
-Update `version` and `versionCode` together in `module/module.prop` for every release:
+Update `version` and `versionCode` together in `module/module.prop` and `update.json` for every release:
 
 ```text
 version=1.9
