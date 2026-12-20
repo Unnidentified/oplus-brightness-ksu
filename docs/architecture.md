@@ -13,12 +13,12 @@ Patching the device's own files keeps every panel-specific table, tag and line l
 | File | Runs when | Role |
 |---|---|---|
 | `module/module.prop` | Metadata | Module id (`obu`), name, version, versionCode, author, description |
-| `module/customize.sh` | Install time (root) | Finds configs, patches copies, validates them, writes `overlay.list` and `install.log` |
-| `module/post-fs-data.sh` | Boot (root) | Bind-mounts files listed in `overlay.list`, logs to `brightness.log`, always exits `0` |
-| `module/action.sh` | Action button (read-only) | Prints patched files, boot mount log, live mounts, and `install.log` |
+| `module/customize.sh` | Install time (root) | Finds configs, patches copies, validates them, writes `overlay.list`, `build.id` and `install.log` |
+| `module/post-fs-data.sh` | Boot (root) | Skips mounts if `build.id` differs from current ROM, otherwise bind-mounts `overlay.list`, logs to `brightness.log`, always exits `0` |
+| `module/action.sh` | Action button (read-only) | Warns on ROM mismatch, prints patched files, boot mount log, live mounts from `mountinfo`, live display state, and `install.log` |
 | `module/system.prop` | Boot | Sets the two display brightness properties kept from Hydrostellaire |
 
-There are no daemons, no bundled binaries, no network access, and no update URL.
+There are no daemons, no bundled binaries, and no runtime network requests. `module.prop` includes `updateJson` pointing at `update.json` on `main` so root managers can check for new releases.
 
 ## Install-time flow (`customize.sh`)
 
@@ -48,6 +48,8 @@ Matches these filenames:
 - `display_apollo_list*.xml`
 
 If no files match, the installer prints a warning, removes its temp overlay, and aborts without installing.
+
+If a device-specific `display_brightness_config*.xml` file is present (anything other than `system_ext/etc/display_brightness_config_default.xml` or `system_ext/etc/display_brightness_config_common.xml`), the generic fallback `system_ext/etc/display_brightness_config_default.xml` is skipped.
 
 ### 3. Determining panel top nit
 
@@ -127,17 +129,18 @@ The original Hydrostellaire property used `2147483647` (`INT_MAX`); `10000` is a
 
 At `post-fs-data`, the script reads `overlay.list` line by line and writes `brightness.log`:
 
-1. Skips empty or `#`-prefixed lines.
-2. Skips entries where either the patched copy or the stock target file is missing.
-3. Copies the stock file's SELinux context onto the patched copy (`chcon --reference`).
-4. Runs `mount --bind "$src" "$dst"`.
-5. Logs `mounted` or `FAILED to mount` per file.
+1. If `build.id` exists and `ro.build.display.id` is non-empty and differs, logs the ROM change and exits `0` without mounting stale overlays.
+2. Skips empty or `#`-prefixed lines.
+3. Skips entries where either the patched copy or the stock target file is missing.
+4. Copies the stock file's SELinux context onto the patched copy (`chcon --reference`).
+5. Runs `mount --bind "$src" "$dst"`.
+6. Logs `mounted` or `FAILED to mount` per file.
 
 It always exits `0`, so a mount failure leaves the stock file in place and cannot block boot.
 
 ## Test hooks
 
-`customize.sh` honors three environment variables used only by `tests/test_install.py`:
+The scripts honor three environment variables used only by `tests/test_install.py`:
 
 - `OPLUS_BRIGHTNESS_SYSROOT`
 - `OPLUS_BRIGHTNESS_MOUNTINFO`

@@ -10,7 +10,7 @@ Other Android brands manage brightness caps in framework overlays and HALs witho
 
 ## Install
 
-1. Download `oplus-brightness-unlock-v<version>.zip` from [Releases](https://github.com/Unnidentified/oplus-brightness-unlock/releases/latest).
+1. Download `oplus-brightness-unlock-v<version>.zip` from [Releases](https://github.com/Unnidentified/oplus-brightness-ksu/releases/latest).
 2. Open your KernelSU, APatch or Magisk app and install the zip. Do not flash from recovery, because vendor partitions such as `my_product` may not be mounted there.
 3. Check the short summary printed by the installer. It should report how many files were patched (or kept on upgrade) and `>> done, reboot to apply`.
 4. Reboot.
@@ -19,10 +19,12 @@ Other Android brands manage brightness caps in framework overlays and HALs witho
 
 Open the module's **Action** button in KernelSU, APatch or Magisk. `action.sh` prints:
 
-1. `Patched files (from install)` from `overlay.list`.
-2. `Last boot mount log` from `brightness.log`.
-3. `Live bind mounts` matching this module's `overlay/` path.
-4. `Install log` with every numeric change made at install time.
+1. A warning if `ro.build.display.id` changed since install.
+2. `Patched files (from install)` from `overlay.list`.
+3. `Last boot mount log` from `brightness.log`.
+4. `Live bind mounts` read from `/proc/self/mountinfo` (falling back to `/proc/1/mountinfo`).
+5. `Live display state` from `settings` and `dumpsys display`.
+6. `Install log` with every numeric change made at install time.
 
 ## Upgrade in place
 
@@ -32,7 +34,7 @@ When upgrading from the old `oplus_max_brightness` id to `obu`, the installer ma
 
 ## After a ROM update
 
-Reinstall the module and reboot so it re-patches the new ROM's stock display configs. If a previously patched stock file disappears in a ROM update, `post-fs-data.sh` logs it and skips that mount without breaking boot.
+On boot, `post-fs-data.sh` compares `build.id` (recorded at install time) against `ro.build.display.id`. If they differ, it skips mounting stale overlays so new panel configs are never masked. Reinstall the module and reboot so it re-patches the new ROM's stock display configs.
 
 ## Build from source
 

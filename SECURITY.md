@@ -25,7 +25,7 @@ The module has no network access, no update URL, and no bundled binaries.
 
 Please do not open a public GitHub issue for security vulnerabilities or unsafe root execution paths.
 
-Instead, report vulnerabilities privately through [GitHub Security Advisories](https://github.com/Unnidentified/oplus-brightness-unlock/security/advisories/new) on this repository. Include:
+Instead, report vulnerabilities privately through [GitHub Security Advisories](https://github.com/Unnidentified/oplus-brightness-ksu/security/advisories/new) on this repository. Include:
 
 - A description of the issue and affected component or file
 - Steps or a minimal proof of concept to reproduce

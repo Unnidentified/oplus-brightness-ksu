@@ -5,8 +5,8 @@
 | Feature | Status |
 |---|---|
 | Manual max brightness unlock | Confirmed working on a base OnePlus 15 (CPH2747) |
-| Auto curve tail in bright sunlight | Not yet confirmed on hardware |
-| Installer simulation tests | Passing on Linux CI against synthetic OnePlus 15 like fixtures |
+| Auto brightness unlock (`dynamic_brightness_range_config.xml` + curve tail) | Confirmed working on a base OnePlus 15 (CPH2747, v1.9) |
+| Installer, boot, and action tests | Passing locally (macOS/Linux) and on Linux CI against synthetic fixtures |
 
 Before earlier repo cleanup, the installer was also simulated against stock files for the 20 codenames in the original Hydrostellaire module. Those stock files are not stored in this repository.
 

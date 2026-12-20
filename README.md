@@ -1,13 +1,13 @@
 # <img src="assets/icon.svg" width="85" height="85" align="absmiddle" alt="Oplus Brightness Unlock icon" /> oplus-brightness (ksu)
 
-[![Build](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/build.yml/badge.svg)](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/build.yml)
-[![CI](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/ci.yml/badge.svg)](https://github.com/Unnidentified/oplus-brightness-unlock/actions/workflows/ci.yml)
+[![Build](https://github.com/Unnidentified/oplus-brightness-ksu/actions/workflows/build.yml/badge.svg)](https://github.com/Unnidentified/oplus-brightness-ksu/actions/workflows/build.yml)
+[![CI](https://github.com/Unnidentified/oplus-brightness-ksu/actions/workflows/ci.yml/badge.svg)](https://github.com/Unnidentified/oplus-brightness-ksu/actions/workflows/ci.yml)
 
 Manual and auto max brightness unlock for OnePlus, Realme and Oppo phones. KernelSU, APatch and Magisk module.
 
 Patches copies of your own device's display config at install time, raises caps to what your panel table already contains, and reshapes the auto curve tail above 20000 lux. Nothing else is touched.
 
-Grab the latest zip from [Releases](https://github.com/Unnidentified/oplus-brightness-unlock/releases/latest), install it from your root app (not recovery), and reboot.
+Grab the latest zip from [Releases](https://github.com/Unnidentified/oplus-brightness-ksu/releases/latest), install it from your root app (not recovery), and reboot.
 
 ## Docs
 

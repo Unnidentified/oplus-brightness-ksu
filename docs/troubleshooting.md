@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start by tapping the module's **Action** button in KernelSU, APatch or Magisk. It is read-only and prints `overlay.list`, `brightness.log`, live bind mounts, and `install.log`.
+Start by tapping the module's **Action** button in KernelSU, APatch or Magisk. It is read-only and prints any ROM mismatch warning, `overlay.list`, `brightness.log`, live bind mounts from `mountinfo`, live display state, and `install.log`.
 
 Module files live under `/data/adb/modules/obu/` on the device.
 
@@ -42,8 +42,8 @@ Module files live under `/data/adb/modules/obu/` on the device.
 
 ### Auto brightness does not reach max outdoors
 
-- Auto brightness reaching the extra range in sunlight is not yet confirmed on hardware.
-- Verify in `install.log` that either `appLevels auto curve: tail raised...` or `lux_table auto curve: tail raised...` ran.
+- Fixed in `v1.9` by patching `dynamic_brightness_range_config.xml` (`OplusFeatureDynamicBrightnessRange`), confirmed working on a base OnePlus 15 (`CPH2747`).
+- Verify in `install.log` that `dynamic_brightness_range lux-max: raised...` and either `appLevels auto curve: tail raised...` or `lux_table auto curve: tail raised...` ran.
 - Keep in mind that points at or below `20000` lux are intentionally untouched, and thermal throttling still dims the panel under load or heat.
 
 ### Old `oplus_max_brightness` folder still shows up
@@ -54,5 +54,4 @@ Module files live under `/data/adb/modules/obu/` on the device.
 
 ### `tests/test_install.py` fails on macOS
 
-- `module/customize.sh` uses `sed -i` without a backup extension argument, which works with GNU and Android busybox/toybox `sed` but fails with macOS BSD `sed`.
-- Run tests on Linux (or rely on GitHub Actions `CI`, which runs on `ubuntu-latest`). Do not alter `customize.sh` with BSD-only flags.
+- `tests/test_install.py` automatically wraps BSD `sed -i` with a temporary shim inside its scratch directory, so it should pass directly on macOS and Linux. Do not alter `module/customize.sh` with BSD-only flags.
