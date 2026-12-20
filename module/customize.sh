@@ -60,6 +60,7 @@ OVERLAY_DIR="$MODPATH/overlay"
 MANIFEST="$MODPATH/overlay.list"
 CANDIDATES="$MODPATH/.candidates"
 INSTALL_LOG="$MODPATH/install.log"
+BUILD_ID_FILE="$MODPATH/build.id"
 
 patched=0
 preserved=0
@@ -163,12 +164,13 @@ raise_element() {
 raise_app_levels() {
     [ "$top_nit" -gt 0 ] || return 1
     awk -v top="$top_nit" '
-        function trim(s) { gsub(/[ \t]/, "", s); return s }
+        function trim(s) { gsub(/[ \t\r]/, "", s); return s }
         /<luxs>/ {
             line = $0
             sub(/.*<luxs>/, "", line)
             sub(/<\/luxs>.*/, "", line)
             n = split(line, lux, ",")
+            for (i = 1; i <= n; i++) lux[i] = trim(lux[i])
         }
         /<appLevels>/ {
             line = $0
@@ -179,15 +181,15 @@ raise_app_levels() {
             sub(/<\/appLevels>.*/, "", body)
             m = split(body, level, ",")
             if (n > 0 && m == n) {
-                knee = level[1] + 0
+                knee = trim(level[1]) + 0
                 for (i = 1; i <= n; i++)
-                    if (lux[i] + 0 <= 20000) knee = level[i] + 0
+                    if (lux[i] + 0 <= 20000) knee = trim(level[i]) + 0
                 out = ""
                 for (i = 1; i <= n; i++) {
-                    old = level[i] + 0
+                    old = trim(level[i]) + 0
                     new = old
                     if (lux[i] + 0 > 20000 && top > knee) {
-                        t = (log(lux[i]) - log(20000)) / (log(120000) - log(20000))
+                        t = (log(lux[i] + 0) - log(20000)) / (log(120000) - log(20000))
                         if (t > 1) t = 1
                         if (t < 0) t = 0
                         curve = knee + (top - knee) * t
@@ -216,45 +218,53 @@ raise_app_levels() {
 
 # raise_lux_table <file>
 # Rewrites <lux>lux,nit</lux> rows in multimedia_display_brightness_config.xml.
+# Allows optional attributes on <lux> and whitespace around numbers.
 # Returns 0 only if it changed the file.
 raise_lux_table() {
     [ "$top_nit" -gt 0 ] || return 1
     _knee=$(awk '
-        /<lux>[0-9]/ {
+        function trim(s) { gsub(/[ \t\r]/, "", s); return s }
+        /<lux([[:space:]][^>]*)?>[[:space:]]*[0-9]/ && /<\/lux>/ {
             body = $0
-            sub(/.*<lux>/, "", body)
+            sub(/.*<lux([[:space:]][^>]*)?>/, "", body)
             sub(/<\/lux>.*/, "", body)
             split(body, a, ",")
-            if (a[1] + 0 <= 20000) knee = a[2] + 0
+            if (trim(a[1]) + 0 <= 20000) knee = trim(a[2]) + 0
         }
         END { if (knee != "") printf "%d", knee }
     ' "$1" 2>/dev/null)
     is_number "$_knee" || return 1
     awk -v top="$top_nit" -v knee="$_knee" '
-        /<lux>[0-9]/ {
+        function trim(s) { gsub(/[ \t\r]/, "", s); return s }
+        /<lux([[:space:]][^>]*)?>[[:space:]]*[0-9]/ && /<\/lux>/ {
             line = $0
-            body = line
-            sub(/.*<lux>/, "", body)
-            sub(/<\/lux>.*/, "", body)
+            tag_pos = match(line, /<lux([[:space:]][^>]*)?>/)
+            open_end = tag_pos + RLENGTH
+            prefix = substr(line, 1, open_end - 1)
+            rest = substr(line, open_end)
+            close_pos = index(rest, "</lux>")
+            body = substr(rest, 1, close_pos - 1)
+            suffix = substr(rest, close_pos)
             split(body, a, ",")
-            lux = a[1] + 0
-            old = a[2] + 0
-            new = old
-            if (lux > 20000 && top > knee) {
-                t = (log(lux) - log(20000)) / (log(120000) - log(20000))
-                if (t > 1) t = 1
-                if (t < 0) t = 0
-                curve = knee + (top - knee) * t
-                if (curve > new) new = curve
-                if (new > top && old <= top) new = top
-            }
-            if (new > old + 0.5) {
-                prefix = line
-                sub(/<lux>.*/, "<lux>", prefix)
-                cr = (line ~ /\r$/) ? "\r" : ""
-                printf "%s%d,%d</lux>%s\n", prefix, lux, new + 0.5, cr
-                changed = 1
-                next
+            lux_tok = trim(a[1])
+            nit_tok = trim(a[2])
+            if (lux_tok ~ /^[0-9]+(\.[0-9]+)?$/ && nit_tok ~ /^[0-9]+(\.[0-9]+)?$/) {
+                lux = lux_tok + 0
+                old = nit_tok + 0
+                new = old
+                if (lux > 20000 && top > knee) {
+                    t = (log(lux) - log(20000)) / (log(120000) - log(20000))
+                    if (t > 1) t = 1
+                    if (t < 0) t = 0
+                    curve = knee + (top - knee) * t
+                    if (curve > new) new = curve
+                    if (new > top && old <= top) new = top
+                }
+                if (new > old + 0.5) {
+                    print prefix a[1] "," sprintf("%d", new + 0.5) suffix
+                    changed = 1
+                    next
+                }
             }
         }
         { print }
@@ -268,35 +278,59 @@ raise_lux_table() {
 # raise_lux_max <file>
 # Raises every <lux-max> entry below panel top_nit up to top_nit in
 # dynamic_brightness_range_config.xml, leaving <lux> and <lux-min>
-# untouched so minimum brightness never changes. Never lowers a value.
+# untouched so minimum brightness never changes. Handles single-line
+# and multi-line tags while keeping exact whitespace and line layout.
 raise_lux_max() {
     [ "$top_nit" -gt 0 ] || return 1
     awk -v top="$top_nit" '
-        function trim(s) { gsub(/[ \t]/, "", s); return s }
-        /<lux-max>/ {
-            line = $0
-            prefix = line; sub(/<lux-max>.*/, "<lux-max>", prefix)
-            suffix = line; sub(/.*<\/lux-max>/, "</lux-max>", suffix)
-            body = line
-            sub(/.*<lux-max>/, "", body)
-            sub(/<\/lux-max>.*/, "", body)
-            n = split(body, vals, ",")
-            if (n > 0) {
-                out = ""
-                for (i = 1; i <= n; i++) {
-                    tok = trim(vals[i])
-                    old = tok + 0
-                    if (tok ~ /^[0-9]+(\.[0-9]+)?$/ && old < top) {
-                        tok = sprintf("%d", top)
-                        changed = 1
-                    }
-                    out = out (i > 1 ? "," : "") tok
+        function raise_nums(seg,    out, pos, len, tok) {
+            out = ""
+            while (match(seg, /[0-9]+(\.[0-9]+)?/)) {
+                pos = RSTART
+                len = RLENGTH
+                tok = substr(seg, pos, len)
+                out = out substr(seg, 1, pos - 1)
+                if (tok + 0 < top) {
+                    out = out sprintf("%d", top)
+                    changed = 1
+                } else {
+                    out = out tok
                 }
-                print prefix out suffix
+                seg = substr(seg, pos + len)
+            }
+            return out seg
+        }
+        {
+            line = $0
+            if (!in_lux_max && index(line, "<lux-max>")) {
+                open_pos = index(line, "<lux-max>") + 9
+                prefix = substr(line, 1, open_pos - 1)
+                rest = substr(line, open_pos)
+                close_pos = index(rest, "</lux-max>")
+                if (close_pos > 0) {
+                    body = substr(rest, 1, close_pos - 1)
+                    suffix = substr(rest, close_pos)
+                    print prefix raise_nums(body) suffix
+                } else {
+                    print prefix raise_nums(rest)
+                    in_lux_max = 1
+                }
                 next
             }
+            if (in_lux_max) {
+                close_pos = index(line, "</lux-max>")
+                if (close_pos > 0) {
+                    body = substr(line, 1, close_pos - 1)
+                    suffix = substr(line, close_pos)
+                    print raise_nums(body) suffix
+                    in_lux_max = 0
+                } else {
+                    print raise_nums(line)
+                }
+                next
+            }
+            print line
         }
-        { print }
         END { exit(changed ? 0 : 1) }
     ' "$1" > "$1.range" || { rm -f "$1.range"; return 1; }
     mv "$1.range" "$1" || return 1
@@ -385,8 +419,9 @@ patch_file() {
             if raise_attr "$_tmp" '<global_brightness_limit' nit "$_old_global" "$_global_target" 'global_brightness_limit nit'; then
                 _changed=1
             fi
-            _luxs=$(attr_value "$_tmp" '.*<luxs>\([0-9,]*\)</luxs>.*')
+            _luxs=$(attr_value "$_tmp" '.*<luxs>\([0-9.,[:space:]]*\)</luxs>.*' | tr -d ' \t\r\n')
             _last_lux=${_luxs##*,}
+            _last_lux=${_last_lux%%.*}
             _old_maxlux=$(attr_value "$_tmp" '.*<maxLux>\([0-9]*\)</maxLux>.*')
             if raise_element "$_tmp" maxLux "$_old_maxlux" "$_last_lux" 'maxLux'; then
                 _changed=1
@@ -487,10 +522,12 @@ fi
 _model=$(getprop ro.product.vendor.model 2>/dev/null)
 [ -z "$_model" ] && _model=$(getprop ro.product.model 2>/dev/null)
 _market=$(getprop ro.vendor.oplus.market.name 2>/dev/null)
+_build_id=$(getprop ro.build.display.id 2>/dev/null)
 
 : > "$INSTALL_LOG" 2>/dev/null
 print_msg "Oplus Brightness Unlock v$_version"
 print_msg "Device: ${_market:-unknown} (${_model:-unknown})"
+[ -n "$_build_id" ] && print_msg "Build: $_build_id"
 
 # The module id was shortened from oplus_max_brightness to obu.
 # Mark the old id for removal so both do not end up bind-mounting
@@ -549,6 +586,23 @@ if [ "$found" -eq 0 ]; then
     abort
 fi
 
+# Skip generic fallback display_brightness_config_default.xml when the
+# device already ships its own panel config file(s).
+_has_panel_config=0
+while IFS= read -r _rel; do
+    case "$_rel" in
+        system_ext/etc/display_brightness_config_default.xml|\
+        system_ext/etc/display_brightness_config_common.xml) ;;
+        */display_brightness_config*.xml) _has_panel_config=1 ;;
+    esac
+done < "$CANDIDATES"
+if [ "$_has_panel_config" -eq 1 ] && grep -qxF "system_ext/etc/display_brightness_config_default.xml" "$CANDIDATES"; then
+    grep -vxF "system_ext/etc/display_brightness_config_default.xml" "$CANDIDATES" > "$CANDIDATES.new"
+    mv "$CANDIDATES.new" "$CANDIDATES"
+    found=$((found - 1))
+    print_msg "Skipping fallback system_ext/etc/display_brightness_config_default.xml"
+fi
+
 # Panel top nit first, so the app-list global cap can be sized from it.
 while IFS= read -r _rel; do
     case "${_rel##*/}" in
@@ -568,7 +622,7 @@ if [ "$top_nit" -eq 0 ]; then
     while IFS= read -r _rel; do
         case "${_rel##*/}" in
             display_brightness_app_list.xml)
-                _levels=$(attr_value "$SYSROOT/$_rel" '.*<appLevels>\([0-9.,]*\)</appLevels>.*')
+                _levels=$(attr_value "$SYSROOT/$_rel" '.*<appLevels>\([0-9.,[:space:]]*\)</appLevels>.*' | tr -d ' \t\r\n')
                 _last_level=${_levels##*,}
                 _last_level=${_last_level%%.*}
                 if is_number "$_last_level" && [ "$_last_level" -gt "$top_nit" ]; then
@@ -577,12 +631,13 @@ if [ "$top_nit" -eq 0 ]; then
                 ;;
             multimedia_display_brightness_config.xml)
                 _last_nit=$(awk '
-                    /<lux>[0-9]/ {
+                    function trim(s) { gsub(/[ \t\r]/, "", s); return s }
+                    /<lux([[:space:]][^>]*)?>[[:space:]]*[0-9]/ && /<\/lux>/ {
                         body = $0
-                        sub(/.*<lux>/, "", body)
+                        sub(/.*<lux([[:space:]][^>]*)?>/, "", body)
                         sub(/<\/lux>.*/, "", body)
                         split(body, a, ",")
-                        nit = a[2] + 0
+                        nit = trim(a[2]) + 0
                     }
                     END { if (nit != "") printf "%d", nit }
                 ' "$SYSROOT/$_rel" 2>/dev/null)
@@ -606,6 +661,11 @@ if [ "$patched" -eq 0 ]; then
     warn_msg "every cap is already at its maximum, nothing installed"
     rm -rf "$OVERLAY_DIR" "$MANIFEST"
     abort
+fi
+
+if [ -n "$_build_id" ]; then
+    printf '%s\n' "$_build_id" > "$BUILD_ID_FILE"
+    set_perm "$BUILD_ID_FILE" 0 0 0644
 fi
 
 set_perm "$MODPATH/post-fs-data.sh" 0 0 0755
